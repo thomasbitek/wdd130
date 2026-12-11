@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ receipt['sale']['receipt_number'] }} | BITMOI MED{% endblock %}
+{% block content %}
+<section class="receipt-page">
+    <div class="receipt-heading"><div><p class="eyebrow">BITMOI MED · OFFICIAL RECEIPT</p><h1>{{ receipt['sale']['receipt_number'] }}</h1></div><button class="button button-secondary no-print" type="button" data-print>Print receipt</button></div>
+    <div class="receipt-meta"><span><strong>Date</strong>{{ receipt['sale']['sold_at'] }}</span><span><strong>Patient</strong>{{ receipt['sale']['patient_name'] or 'Walk-in' }}</span><span><strong>Patient record</strong>{{ receipt['sale']['record_number'] or '—' }}</span><span><strong>Prescription reference</strong>{{ receipt['sale']['prescription_reference'] or '—' }}</span><span><strong>Diagnosis / indication</strong>{{ receipt['sale']['diagnosis'] or 'Not recorded' }}</span><span><strong>Payment</strong>{{ receipt['sale']['payment_method'] }}</span><span><strong>Served by</strong>{{ receipt['sale']['cashier'] }}</span></div>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>ITEM</th><th>SKU</th><th class="numeric">QTY</th><th class="numeric">STOCK BALANCE AT HAND</th><th class="numeric">UNIT PRICE</th><th class="numeric">LINE TOTAL</th></tr></thead><tbody>{% for line in receipt['lines'] %}<tr><td><strong>{{ line['name'] }}</strong><small>{{ line['form_strength'] }}</small></td><td>{{ line['sku'] }}</td><td class="numeric">{{ line['quantity'] }}</td><td class="numeric stock-cell">{{ line['stock_on_hand'] }}</td><td class="numeric">{{ money(line['unit_price']) }}</td><td class="numeric">{{ money(line['line_total']) }}</td></tr>{% endfor %}</tbody></table></div>
+    <div class="receipt-totals"><p>Subtotal <strong>{{ money(receipt['sale']['subtotal']) }}</strong></p><p>Discount <strong>− {{ money(receipt['sale']['discount']) }}</strong></p><p class="receipt-grand-total">Total paid <strong>{{ money(receipt['sale']['total']) }}</strong></p></div>
+    <p class="receipt-note">Thank you. Keep this receipt for your records.</p>
+    <div class="no-print receipt-actions"><a class="button button-secondary" href="{{ url_for('prescription_form', receipt_number=receipt['sale']['receipt_number']) }}">Print medical form</a><a class="button button-secondary" href="{{ url_for('sales') }}">Back to sales</a><a class="button button-primary" href="{{ url_for('dispensing') }}">New dispense</a></div>
+</section>
+{% endblock %}

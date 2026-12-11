@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="BITMOI MED pharmacy operations system">
+    <title>{% block title %}BITMOI MED{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='pharmacy.css') }}">
+    <script src="{{ url_for('static', filename='pharmacy.js') }}" defer></script>
+</head>
+<body>
+{% if current_user %}
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <a class="brand" href="{{ url_for('index') }}" aria-label="BITMOI MED dashboard">
+                <span class="brand-mark">+</span>
+                <span>BITMOI <span class="brand-light">MED</span><small>PHARMACY SYSTEM</small></span>
+            </a>
+            <div class="nav-label">PHARMACY</div>
+            <nav class="main-nav" aria-label="Main navigation">
+                {% if can('dashboard.read') %}<a class="nav-link {{ 'active' if page == 'overview' else '' }}" href="{{ url_for('index') }}"><span>◫</span> Overview</a>{% endif %}
+                {% if can('inventory.read') %}<a class="nav-link {{ 'active' if page == 'inventory' else '' }}" href="{{ url_for('inventory') }}"><span>▤</span> Inventory</a>{% endif %}
+                {% if can('dispensing.read') %}<a class="nav-link {{ 'active' if page == 'dispensing' else '' }}" href="{{ url_for('dispensing') }}"><span>＋</span> Dispensing</a>{% endif %}
+                {% if can('sales.read') %}<a class="nav-link {{ 'active' if page == 'sales' else '' }}" href="{{ url_for('sales') }}"><span>▣</span> Sales &amp; billing</a>{% endif %}
+                {% if can('procurement.read') %}<a class="nav-link {{ 'active' if page == 'procurement' else '' }}" href="{{ url_for('procurement') }}"><span>⇩</span> Procurement &amp; GRNs</a>{% endif %}
+                {% if can('patients.read') %}<a class="nav-link {{ 'active' if page == 'patients' else '' }}" href="{{ url_for('patients') }}"><span>♙</span> Patients</a>{% endif %}
+                {% if can('messages.read') %}<a class="nav-link {{ 'active' if page == 'messages' else '' }}" href="{{ url_for('messages') }}"><span>✉</span> Staff messages</a>{% endif %}
+                <div class="nav-label nav-label-spaced">CONTROL &amp; INSIGHT</div>
+                {% if can('controlled.read') %}<a class="nav-link {{ 'active' if page == 'controlled' else '' }}" href="{{ url_for('controlled_register') }}"><span>▧</span> Controlled register</a>{% endif %}
+                {% if can('adjustments.read') %}<a class="nav-link {{ 'active' if page == 'adjustments' else '' }}" href="{{ url_for('adjustments') }}"><span>↕</span> Stock adjustments</a>{% endif %}
+                {% if can('reports.read') %}<a class="nav-link {{ 'active' if page == 'reports' else '' }}" href="{{ url_for('reports') }}"><span>▥</span> Reports</a>{% endif %}
+                {% if can('users.read') %}<a class="nav-link {{ 'active' if page == 'users' else '' }}" href="{{ url_for('users') }}"><span>♧</span> Users &amp; audit</a>{% endif %}
+            </nav>
+            <div class="sidebar-bottom">
+                <div class="secure-note"><span class="secure-icon">✓</span><span><strong>Access controlled</strong><small>Role checks enforced by server</small></span></div>
+                <div class="profile">
+                    <div class="avatar">{{ current_user['full_name'][:2]|upper }}</div>
+                    <div><strong>{{ current_user['full_name'] }}</strong><small>{{ current_user['role'] }}</small></div>
+                </div>
+            </div>
+        </aside>
+        <main class="main-area">
+            <header class="topbar">
+                <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">☰</button>
+                <div class="breadcrumb"><span>BITMOI MED</span><b>/</b><strong>{{ title|default('Workspace') }}</strong></div>
+                <div class="topbar-actions">
+                    <span class="today">{{ today }}</span>
+                    <form action="{{ url_for('logout') }}" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="button button-secondary button-small" type="submit">Sign out</button>
+                    </form>
+                </div>
+            </header>
+            <div class="content" id="app-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+                {% endwith %}
+                {% block content %}{% endblock %}
+            </div>
+            <footer class="app-footer">BITMOI MED <span>•</span> Uganda pharmacy operations</footer>
+        </main>
+    </div>
+{% else %}
+    {% block public_content %}{% endblock %}
+{% endif %}
+</body>
+</html>

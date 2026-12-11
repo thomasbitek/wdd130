@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Sign in | BITMOI MED{% endblock %}
+{% block public_content %}
+<main class="auth-page">
+    <section class="auth-card">
+        <a class="brand auth-brand" href="{{ url_for('login') }}"><span class="brand-mark">+</span><span>BITMOI <span class="brand-light">MED</span><small>PHARMACY SYSTEM</small></span></a>
+        <p class="eyebrow">STAFF ACCESS</p>
+        <h1>Sign in to your pharmacy</h1>
+        <p class="auth-intro">Use your individual account. Access to pharmacy and patient records is restricted by your assigned role.</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+        {% endwith %}
+        <form method="post" action="{{ url_for('login') }}" class="stack-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-field"><label for="username">Username</label><input class="form-control" id="username" name="username" autocomplete="username" required autofocus></div>
+            <div class="form-field"><label for="password">Password</label><input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required></div>
+            <button class="button button-primary button-wide" type="submit">Sign in securely</button>
+        </form>
+        <div class="auth-security"><strong>🔒 Protected workspace</strong><br>Accounts are created by your BITMOI MED administrator. Contact them if you need access.</div>
+    </section>
+    <p class="auth-footnote">For authorized pharmacy staff only. Do not share accounts or passwords.</p>
+</main>
+{% endblock %}

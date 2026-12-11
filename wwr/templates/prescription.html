@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Dispensing form {{ receipt['sale']['receipt_number'] }} | BITMOI MED{% endblock %}
+{% block content %}
+<section class="prescription-page">
+    <div class="receipt-heading">
+        <div><p class="eyebrow">BITMOI MED · DISPENSING / MEDICAL FORM</p><h1>{{ receipt['sale']['receipt_number'] }}</h1></div>
+        <button class="button button-secondary no-print" type="button" data-print>Print medical form</button>
+    </div>
+    <div class="notice notice-warning no-print"><strong>Record copy:</strong> This form records information transcribed from the prescriber's instructions. It is not a new prescription or a substitute for an authorized prescriber's signature.</div>
+    <div class="prescription-details">
+        <div><strong>Patient</strong><span>{{ receipt['sale']['patient_name'] or 'Walk-in' }}</span></div>
+        <div><strong>Patient record</strong><span>{{ receipt['sale']['record_number'] or '—' }}</span></div>
+        <div><strong>Date of birth</strong><span>{{ receipt['sale']['patient_date_of_birth'] or '—' }}</span></div>
+        <div><strong>Date dispensed</strong><span>{{ receipt['sale']['sold_at'] }}</span></div>
+        <div><strong>Diagnosis / indication</strong><span>{{ receipt['sale']['diagnosis'] or 'Not recorded' }}</span></div>
+        <div><strong>Prescription reference</strong><span>{{ receipt['sale']['prescription_reference'] or 'Not recorded' }}</span></div>
+        <div><strong>Prescriber (as recorded)</strong><span>{{ receipt['sale']['prescriber_name'] or 'Not recorded' }}</span></div>
+        <div><strong>Dispensed by</strong><span>{{ receipt['sale']['cashier'] }}</span></div>
+    </div>
+    <h2>Medicines and dispensing instructions</h2>
+    <div class="table-wrap"><table class="data-table"><thead><tr><th>MEDICINE</th><th>QUANTITY</th><th>DIRECTIONS / INSTRUCTIONS</th></tr></thead><tbody>
+        {% for line in receipt['lines'] %}<tr><td><strong>{{ line['name'] }}</strong><small>{{ line['form_strength'] }} · {{ line['sku'] }}</small></td><td>{{ line['quantity'] }}</td><td class="prescription-instructions">{{ line['instructions'] or 'Not recorded' }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    <div class="signature-grid"><div>Prescriber signature / stamp</div><div>Dispensing pharmacist signature</div></div>
+    <p class="receipt-note">Follow the directions supplied by the prescriber and pharmacist. Keep medicines out of reach of children.</p>
+    <div class="no-print receipt-actions"><a class="button button-secondary" href="{{ url_for('sale_receipt', receipt_number=receipt['sale']['receipt_number']) }}">View / print receipt</a><a class="button button-secondary" href="{{ url_for('sales') }}">Back to sales</a></div>
+</section>
+{% endblock %}

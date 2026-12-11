@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} | BITMOI MED{% endblock %}
+{% block content %}
+<section class="panel empty-error">
+    <p class="eyebrow">REQUEST NOT COMPLETED</p>
+    <h1>{{ code }}</h1>
+    <p>{{ message }}</p>
+    {% if current_user %}<a class="button button-secondary" href="{{ url_for('index') }}">Return to overview</a>{% else %}<a class="button button-primary" href="{{ url_for('login') }}">Sign in</a>{% endif %}
+</section>
+{% endblock %}
