@@ -13,15 +13,24 @@ Requirements: Windows and Python 3.12.
 
 Local mode listens only on loopback and is not shared with other computers.
 
-## Private-network access (HTTPS required)
+## Multi-computer private-network access (HTTPS required)
 
-Do not expose Waitress or the Flask application directly to the LAN or internet. For shared staff access, run the app behind an HTTPS reverse proxy on the pharmacy server:
+BITMOI MED is installed and stores its database only on the pharmacy server. Staff computers do not install Python, BITMOI MED, or Caddy; they use a browser and their own staff accounts. Do not expose Waitress or the Flask application directly to the LAN or internet.
 
-1. Install Caddy on the pharmacy server and configure the local DNS name `bitmoi-med.home.arpa` to resolve to that server.
-2. Keep Waitress bound to `127.0.0.1:8080` by running `run_lan.cmd`. Run it from a service account with access only to this application folder and its `instance` directory; do not set `BITMOI_COOKIE_SECURE=0`.
-3. Start Caddy with `caddy run --config .\Caddyfile`. Use the included configuration for internal HTTPS. Install and trust Caddy's internal root certificate on every authorized staff device, then open `https://bitmoi-med.home.arpa`.
-4. Restrict firewall access to the pharmacy network. Do not expose port 8080, the Caddy admin endpoint, or the database to other networks.
-5. Before real use, have the pharmacy's administrator verify the TLS trust chain, firewall, backups, access roles, and Uganda regulatory requirements.
+For this server's current network (`192.168.3.190/24`):
+
+1. In the router, reserve `192.168.3.190` for the pharmacy server so its address does not change. If the server address changes, update the hosts entries and firewall scope below.
+2. On the server, run `start_lan.cmd` to open the Waitress backend and Caddy HTTPS proxy in separate windows. Keep both windows running while staff use the system. Waitress remains bound to loopback.
+3. Allow inbound TCP `443` only from the pharmacy LAN subnet (`192.168.3.0/24`). Keep port `8080`, the Caddy admin endpoint, and the database inaccessible from other computers/networks.
+4. On each authorized Windows staff computer, an administrator must edit `C:\Windows\System32\drivers\etc\hosts` as Administrator and add:
+
+   ```text
+   192.168.3.190 bitmoi-med.home.arpa
+   ```
+
+5. On the server, the public Caddy root certificate is normally at `%APPDATA%\Caddy\pki\authorities\local\root.crt`. Copy only `root.crt` to each staff computer using an administrator-controlled method. Import it into **Local Computer > Trusted Root Certification Authorities**. Never copy or distribute `root.key`; it is the private CA key and must stay protected on the server.
+6. Staff open `https://bitmoi-med.home.arpa` in a browser and sign in with their individual accounts. Do not share administrator credentials.
+7. Before using real patient records, verify the certificate, hosts mapping, router reservation, firewall scope, backups, access roles, and Uganda regulatory requirements.
 
 The application defaults to secure, HTTP-only, SameSite=Strict session cookies. The local-only script disables the Secure cookie flag solely because loopback local testing uses HTTP. `BITMOI_SECRET_KEY` can be set by the service environment; otherwise a random key is created in `instance/secret_key`. Keep that file private and back it up securely with the database.
 

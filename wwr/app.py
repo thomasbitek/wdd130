@@ -315,7 +315,7 @@ def create_app(test_config=None):
         SESSION_COOKIE_SAMESITE="Strict",
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
         MAX_CONTENT_LENGTH=1024 * 1024,
-        WTF_CSRF_TIME_LIMIT=timedelta(hours=2),
+        WTF_CSRF_TIME_LIMIT=7200,
     )
     if test_config:
         app.config.update(test_config)

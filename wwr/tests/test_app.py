@@ -1,4 +1,5 @@
 import os
+import re
 import sqlite3
 import tempfile
 import unittest
@@ -398,6 +399,39 @@ class BITMOIMedTests(unittest.TestCase):
             "/login", data={"username": "nobody", "password": "anything"}
         )
         self.assertEqual(response.status_code, 400)
+
+    def test_login_post_accepts_a_valid_csrf_token(self):
+        csrf_app = create_app({
+            "TESTING": True,
+            "WTF_CSRF_ENABLED": True,
+            "WTF_CSRF_TIME_LIMIT": 7200,
+            "SECRET_KEY": "test-key-not-for-production",
+            "DATABASE": os.path.join(self.temporary_directory.name, "csrf-valid.sqlite3"),
+            "SESSION_COOKIE_SECURE": False,
+        })
+        with csrf_app.app_context():
+            timestamp = datetime.now(timezone.utc).isoformat()
+            get_db().execute(
+                "INSERT INTO users (username, full_name, password_hash, role, active, "
+                "created_at, updated_at) VALUES (?, ?, ?, ?, 1, ?, ?)",
+                ("admin", "Test Administrator", generate_password_hash("test-password-123", method="scrypt"),
+                 "Administrator", timestamp, timestamp),
+            )
+        client = csrf_app.test_client()
+        login_page = client.get("/login")
+        match = re.search(rb'name="csrf_token" value="([^"]+)"', login_page.data)
+        self.assertIsNotNone(match)
+        response = client.post(
+            "/login",
+            data={
+                "username": "admin",
+                "password": "test-password-123",
+                "csrf_token": match.group(1).decode(),
+            },
+            follow_redirects=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Test Administrator", response.data)
 
 
 if __name__ == "__main__":
