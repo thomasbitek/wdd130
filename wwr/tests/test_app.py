@@ -4,6 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest.mock import patch
 
 from werkzeug.security import generate_password_hash
 
@@ -81,6 +82,18 @@ class BITMOIMedTests(unittest.TestCase):
 
     def tearDown(self):
         self.temporary_directory.cleanup()
+
+    def test_configured_instance_path_is_used(self):
+        with patch.dict(os.environ, {"BITMOI_INSTANCE_PATH": self.temporary_directory.name}):
+            app = create_app({
+                "TESTING": True,
+                "WTF_CSRF_ENABLED": False,
+                "SECRET_KEY": "test-key-not-for-production",
+                "DATABASE": self.database_path,
+                "SESSION_COOKIE_SECURE": False,
+            })
+
+        self.assertEqual(app.instance_path, self.temporary_directory.name)
 
     def sign_in(self, username="admin", password="test-password-123"):
         return self.client.post(

@@ -303,7 +303,14 @@ def migrate_columns(connection):
 
 
 def create_app(test_config=None):
-    app = Flask(__name__, instance_relative_config=True, static_folder="static", static_url_path="/static")
+    configured_instance_path = os.environ.get("BITMOI_INSTANCE_PATH")
+    app = Flask(
+        __name__,
+        instance_path=configured_instance_path,
+        instance_relative_config=True,
+        static_folder="static",
+        static_url_path="/static",
+    )
     os.makedirs(app.instance_path, exist_ok=True)
     default_database = os.path.join(app.instance_path, "bitmoi_med.sqlite3")
     supplied_secret = test_config.get("SECRET_KEY") if test_config else None

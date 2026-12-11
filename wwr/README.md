@@ -13,6 +13,18 @@ Requirements: Windows and Python 3.12.
 
 Local mode listens only on loopback and is not shared with other computers.
 
+## Desktop app installation
+
+Run `install_desktop_app.cmd` on the pharmacy computer. It installs BITMOI MED
+for the current Windows user, creates Desktop and Start Menu shortcuts, and
+stores the application database under `%LOCALAPPDATA%\BITMOI MED\Data`.
+
+The desktop app starts the local server and opens BITMOI MED in an app-style
+browser window. The server is available only on the computer where the app is
+running. Use **Exit** in the desktop app window to stop the server. Run
+`uninstall_desktop_app.cmd` to remove the app while keeping its database and
+settings.
+
 ## Multi-computer private-network access (HTTPS required)
 
 BITMOI MED is installed and stores its database only on the pharmacy server. Staff computers do not install Python, BITMOI MED, or Caddy; they use a browser and their own staff accounts. Do not expose Waitress or the Flask application directly to the LAN or internet.
